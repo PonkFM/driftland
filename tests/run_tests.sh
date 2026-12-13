@@ -15,6 +15,9 @@ PKG=$(ls build/driftland*.fwsc 2>/dev/null | head -1)
 [ -n "$PKG" ] || { echo "run ./build.sh first"; exit 1; }
 
 run "DRIFTLAND on the host: keys, chords, screens and sound" sh tests/run_host.sh
+$CC -fsanitize=address,undefined -fno-sanitize-recover=all -DDINGHY_HOST -DAPP_VER='"test"' -Ifirmware/hal -Ifirmware/src \
+    -Ifirmware/gen -o "$OUT/boot_order_test" tests/boot_order_test.c
+run "boot order: audio before app_main, as on the FM-1 (a crash here is a crash at boot)" "$OUT/boot_order_test" "$OUT/boot_order"
 $CC -Ifirmware/hal -Ifirmware/src -o "$OUT/backup_test" tests/backup_test.c
 run "backup over SysEx (kit_backup.h)" "$OUT/backup_test"
 $CC -o "$OUT/ota_test" tests/ota_test.c
