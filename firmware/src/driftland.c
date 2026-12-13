@@ -687,7 +687,10 @@ static const uint16_t CLEN[8] = {557, 593, 641, 677, 569, 605, 653, 689};
 static const uint16_t ALEN[4] = {277, 219, 283, 227};
 static int16_t comb_mem[557 + 593 + 641 + 677 + 569 + 605 + 653 + 689] POOL;
 static int16_t ap_mem[277 + 219 + 283 + 227] POOL;
-static int16_t *comb_b[8], *ap_b[4];
+/* fixed at build time: the audio interrupt runs before app_main, so nothing it touches may wait for set-up */
+static int16_t *const comb_b[8] = {comb_mem, comb_mem + 557, comb_mem + 1150, comb_mem + 1791,
+                                   comb_mem + 2468, comb_mem + 3037, comb_mem + 3642, comb_mem + 4295};
+static int16_t *const ap_b[4] = {ap_mem, ap_mem + 277, ap_mem + 496, ap_mem + 779};
 static uint16_t comb_i[8], ap_i[4];
 static int32_t comb_f[8];
 static int16_t tape_buf[1024] POOL;
@@ -696,12 +699,6 @@ static int32_t tone_lp, drum_lp, hiss_lp, crk, d_fl, d_fr, wet_l, wet_r, wet_pl,
 static int32_t mus[256], drm[256];
 static uint32_t free_acc, free_tick, fx_rng = 0xC0FFEE11u;
 
-static void fx_init(void)
-{
-    uint32_t c, o = 0;
-    for (c = 0; c < 8u; c++) { comb_b[c] = comb_mem + o; o += CLEN[c]; }
-    for (c = 0, o = 0; c < 4u; c++) { ap_b[c] = ap_mem + o; o += ALEN[c]; }
-}
 static int16_t sat16(int32_t x) { return (int16_t)(x > 32767 ? 32767 : x < -32767 ? -32767 : x); }
 
 static void reverb_half(int32_t in, uint32_t room, int32_t *ol, int32_t *or_)
@@ -1438,7 +1435,6 @@ static void app_main(void)
     uint32_t prev = 0, k, t_change = 0, dirty = 0, page = 0, last_frame = 0, vis_r = 0;
     uint8_t held_mel[27] = {0}, held_chd[7][4] = {{0}};
     uint32_t flash_t[27] = {0};
-    fx_init();
     if (settings_load(&set, sizeof set) || set.ver != SET_VER) {
         set.ver = SET_VER; set.scene = 0; set.tape = 40; set.space = 50; set.drift = 64; set.tone = 90; set.hold = 0;
         set.arp = 0; set.ch = 0; set.sync_int = 0; set.oct = 0;
