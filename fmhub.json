@@ -1,0 +1,15 @@
+{
+  "what": "A cozy lo-fi landscape. Drift through eight pixel places, each with its own key, tempo and little band. The left keys play whole chords, the right keys a melody that always stays in key. PLAY starts a dusty beat, DRIFT lets it play by itself, and the world moves with the music.",
+  "displayname": "DRIFTLAND",
+  "author": "PonkFM",
+  "kinds": [
+    "chords",
+    "synth"
+  ],
+  "devices": [
+    "m-vave-fm-1"
+  ],
+  "image": "docs/card.png",
+  "sounds": "none",
+  "color": "#FFB07C"
+}
