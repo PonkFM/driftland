@@ -1,7 +1,12 @@
 # Changelog
 
 DRIFTLAND's releases. The packages are on the releases page; the [FM-1 Firmware Hub](https://thefirmwarehub.com)
-installs them. Identity: FM-1_947 for every version.
+installs them. Identity: FM-1_37438 for every version.
+
+## 0.2
+
+- A new identity, FM-1_37438 ("DRIFT" on a phone keypad). 0.1's FM-1_947 lies in Bytemania's range on the Firmware
+  Hub, so installers could mistake one for the other. Nothing else changed: same sounds, scenes and controls.
 
 ## 0.1
 
