@@ -24,7 +24,7 @@ jobs:
         run: |
           mkdir -p /tmp/rf && cd /tmp/rf
           gh release download "$TAG" --repo "$REPO" --pattern '*.fwsc' --pattern SHA256SUMS
-          sha256sum -c SHA256SUMS
+          sed -E 's#^([0-9a-f]+[ *]+).*/#\1#' SHA256SUMS | sha256sum -c -   # (it lists build/driftland-X.Y.fwsc)
           git init -q -b release-files && git add .
           git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -qm "release files $TAG"
           git push -f "https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git" release-files
