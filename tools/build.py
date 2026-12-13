@@ -61,7 +61,7 @@ MODELS = {"pro": "SMK-37 Pro", "elite": "SMK-37 Elite", "mke": "MKE-P37"}   # sm
 DATA_FAMILY = "DRIFTLD"              # the SMK store's owner tag (store.h): 1..7 of A-Z 0-9. Your fork: your own
 SCREEN_NAME = "DRIFTLAND"             # the update loader's screen (FM-1, ldr_screen.c): the name and its colour (RGB565)
 SCREEN_COLOUR = 0xFD8F              # peach, #FFB07C
-PRODUCT = "FM-1_947"                # DRIFTLAND: FM-1_947, every version (the hub tells firmwares apart by it)
+PRODUCT = "FM-1_37438"              # DRIFTLAND ("DRIFT" on a phone keypad), every version: free on the hub
 VERSION = None                      # APP_VER for release builds
 
 
@@ -328,7 +328,7 @@ def main():
         VERSION = m[1] + "." + m[2] + (m[3] or "")
         name = f"driftland-{a.release}{suffix}.fwsc"
     if BOARD == "fm1":
-        PRODUCT = "FM-1_947"        # DRIFTLAND keeps one identity for every version
+        PRODUCT = "FM-1_37438"      # DRIFTLAND keeps one identity for every version
     fm1pkg_make.SDK = a.sdk
     for rel, sha in SDK_SHA256.items():          # fail early without the SDK
         if hashlib.sha256(fm1pkg_make.sdk_file(rel)).hexdigest() != sha:
