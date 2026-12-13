@@ -1,0 +1,20 @@
+# DRIFTLAND: a release on a tag vX.Y, built and signed on GitHub by the FM-1 Firmware Hub's shared workflow
+# (zvenson/fm1-build): the hub then shows "Built from source on GitHub" for exactly these files.
+#   git tag v0.1 && git push origin v0.1
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+
+jobs:
+  build:
+    uses: zvenson/fm1-build/.github/workflows/build.yml@v1
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    with:
+      build: sh build.sh --release "${GITHUB_REF_NAME#v}"
+      packages: build/driftland-*.fwsc
+      test: sh tests/run_tests.sh
