@@ -1,0 +1,30 @@
+# DRIFTLAND: copy a release's package (and its SHA256SUMS) to the branch release-files, where a browser can load it
+# (raw.githubusercontent.com). For trying the exact release file on an FM-1 from the hub page before it is listed.
+# Run it by hand from the Actions tab once a release is out.
+name: mirror
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "the release tag"
+        default: "v0.1"
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Copy the release's .fwsc to the branch release-files
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ inputs.tag }}
+          REPO: ${{ github.repository }}
+        run: |
+          mkdir -p /tmp/rf && cd /tmp/rf
+          gh release download "$TAG" --repo "$REPO" --pattern '*.fwsc' --pattern SHA256SUMS
+          sha256sum -c SHA256SUMS
+          git init -q -b release-files && git add .
+          git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -qm "release files $TAG"
+          git push -f "https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git" release-files
