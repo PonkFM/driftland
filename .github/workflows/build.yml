@@ -10,6 +10,8 @@ on:
 jobs:
   firmware:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write          # the test-build branch
     steps:
       - uses: actions/checkout@v4
 
@@ -44,3 +46,11 @@ jobs:
           name: driftland-fwsc
           path: build/driftland*.fwsc
           if-no-files-found: error
+
+      - name: Publish the test package on the branch test-build (for trying it on an FM-1, not a release)
+        run: |
+          mkdir -p /tmp/tb && cp build/driftland.fwsc /tmp/tb/
+          cd /tmp/tb && sha256sum driftland.fwsc | tee SHA256SUMS
+          git init -q -b test-build && git add .
+          git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -qm "test build ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" test-build
