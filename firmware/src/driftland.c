@@ -469,7 +469,7 @@ static voice_t *pick(voice_t *pool, uint32_t n)                 /* a free voice,
 {
     uint32_t v, best = 0xFFFFFFFFu, pk = 0;
     for (v = 0; v < n; v++) {
-        uint32_t score = !pool[v].stage ? 0u : pool[v].stage == 3u ? 0x10000u + pool[v].env : 0x40000000u - (0x3FFFFFFFu & ~pool[v].age);
+        uint32_t score = !pool[v].stage ? 0u : pool[v].stage == 3u ? 65536u + pool[v].env : 0x40000000u - (0x3FFFFFFFu & ~pool[v].age);
         if (pool[v].stage && pool[v].stage != 3u) score = 0x40000000u + (pool[v].age & 0x3FFFFFFFu);
         if (score < best) { best = score; pk = v; }
     }
@@ -1008,7 +1008,7 @@ static void bake_scene(void)
             int32_t r = c[0], g = c[1], b = c[2];
             if (SC->flags & F_PLANET) {         /* a nebula across the dark */
                 int32_t n1 = sine(x * 0x02800000u + sine(y * 0x03000000u) * 3000);
-                int32_t n2 = sine(y * 0x02000000u + 0x40000000u + sine(x * 0x01C00000u) * 4000);
+                int32_t n2 = sine(y * (1u << 25) + 0x40000000u + sine(x * 0x01C00000u) * 4000);
                 int32_t a = (n1 + n2) >> 9;     /* -128..128 */
                 if (a > 20) { r += (a - 20) * 60 >> 7; g += (a - 20) * 10 >> 7; b += (a - 20) * 80 >> 7; }
                 if (a < -40) { g += (-40 - a) * 30 >> 7; b += (-40 - a) * 40 >> 7; }
@@ -1254,7 +1254,7 @@ static void render_scene(uint32_t moving)
         int32_t wl = SC->base[1];
         uint16_t tint = c565(SC->lay[2]);
         for (y = (uint32_t)wl; y < LW; y++) {
-            int32_t src = 2 * wl - (int32_t)y - 1, o = sine(y * 0x0C000000u + frame_n * 0x02000000u) >> 14;
+            int32_t src = 2 * wl - (int32_t)y - 1, o = sine(y * 0x0C000000u + frame_n * (1u << 25)) >> 14;
             if (src < 0) src = 0;
             for (x = 0; x < LW; x++) {
                 int32_t sx = (int32_t)x + o;
